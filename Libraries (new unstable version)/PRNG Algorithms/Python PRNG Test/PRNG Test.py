@@ -3,7 +3,7 @@
 # ===============================================================================
 #
 #  Скрипт для статистического тестирования ГПСЧ на малых выборках
-#  (10 000 - 10 000 000 значений). Набор из 10 наиболее значимых тестов,
+#  (10 000 - 100 000 000 значений). Набор из 10 наиболее значимых тестов,
 #  включая специальные тесты на слабости линейных ГПСЧ (XorShift, LFSR и т.п.):
 #
 #  1. Frequency (Monobit) Test
@@ -25,7 +25,7 @@
 # -------------------------------------------------------------------------------
 #
 #  Script for statistical testing of a PRNG on small samples
-#  (10 000 - 10 000 000 values). A set of 10 most significant tests,
+#  (10 000 - 100 000 000 values). A set of 10 most significant tests,
 #  including special tests for weaknesses of linear PRNGs
 #  (XorShift, LFSR, etc.):
 #
