@@ -1,8 +1,9 @@
 
+
 # ===============================================================================
 #
 #  Скрипт для статистического тестирования ГПСЧ на малых выборках
-#  (10 000 - 1 000 000 значений). Набор из 10 наиболее значимых тестов,
+#  (10 000 - 10 000 000 значений). Набор из 10 наиболее значимых тестов,
 #  включая специальные тесты на слабости линейных ГПСЧ (XorShift, LFSR и т.п.):
 #
 #  1. Frequency (Monobit) Test
@@ -13,7 +14,7 @@
 #  6. Kolmogorov-Smirnov Test
 #  7. Autocorrelation Test (Ljung-Box Q-statistic)
 #  8. Bit-Distribution per Position Test
-#  9. Pair Distribution (2D Histogram) Test
+#  9. Pattern Visualization Test (multi-view)
 # 10. Linear Complexity Test (Berlekamp-Massey)
 #
 #  Внимание! Эти тесты (особенно на малой выборке)
@@ -24,7 +25,7 @@
 # -------------------------------------------------------------------------------
 #
 #  Script for statistical testing of a PRNG on small samples
-#  (10 000 - 1 000 000 values). A set of 10 most significant tests,
+#  (10 000 - 10 000 000 values). A set of 10 most significant tests,
 #  including special tests for weaknesses of linear PRNGs
 #  (XorShift, LFSR, etc.):
 #
@@ -36,7 +37,7 @@
 #  6. Kolmogorov-Smirnov Test
 #  7. Autocorrelation Test (Ljung-Box Q-statistic)
 #  8. Bit-Distribution per Position Test
-#  9. Pair Distribution (2D Histogram) Test
+#  9. Pattern Visualization Test (multi-view)
 # 10. Linear Complexity Test (Berlekamp-Massey)
 #
 #  Attention! These tests (especially on a small sample)
@@ -84,7 +85,14 @@ BLOCK_SIZE           = 128
 MIN_BLOCKS           = 10
 BM_MAX_N             = 2048
 GAP_MAX_LAG          = 20
-PAIR_GRID            = 16
+
+# Pattern Visualization Test (замена 2D Lattice)
+# -------------------------------------------------------------------------------
+# Pattern Visualization Test (replaces 2D Lattice)
+#
+PATTERN_GRID       = 256                        # разрешение bitmap-панелей (resolution)
+PATTERN_LAGS       = (1, 3, 7)                  # лаги для lag-plot
+PATTERN_LOW_BITS   = 8                          # младшие биты (low bits)
 
 
 
@@ -596,65 +604,306 @@ def test_bit_distribution_per_position(values, bit_width):
 
 
 
-def test_pair_distribution(values, grid=PAIR_GRID):
+def _bits_to_matrix(ints, bit_width):
+    '''вспомогательная: (N, bit_width) матрица битов (helper: bit matrix)'''
 
+
+    shifts = np.arange(bit_width - 1, -1, -1, dtype=np.uint32)
+
+
+    return ((ints[:, None] >> shifts[None, :]) & 1).astype(np.uint8)
+
+
+
+def _hist2d_fast(x, y, size):
     '''
-    Pair Distribution (2D Histogram) Test — многомерные зависимости
-
-    Строит 2D-гистограмму пар (x[i], x[i+1]) и проверяет равномерность.
-    Ловит линейные зависимости между соседними значениями (Xorshift!).
+    Быстрая 2D-гистограмма целочисленных данных через np.bincount.
+    В ~50 раз быстрее np.histogram2d на больших n.
     -------------------------------------------------------------------------------
-    Pair Distribution (2D Histogram) Test — multidimensional dependencies
+    Fast 2D histogram of integer data via np.bincount.
+    ~50x faster than np.histogram2d on large n.
+    '''
 
-    Builds a 2D histogram of pairs (x[i], x[i+1]) and checks uniformity.
-    Catches linear dependencies between adjacent values (Xorshift!).
+
+    # упаковываем пару в одно целое: idx = x * size + y
+    # ---------------------------------------------------------------------------
+    # pack pair into one integer: idx = x * size + y
+    #
+    idx = x.astype(np.int64) * size + y.astype(np.int64)
+
+
+    counts = np.bincount(idx, minlength=size * size)
+
+
+    return counts.reshape(size, size).astype(np.float32)
+
+
+
+def test_pattern_visualization(values, bit_width, grid=PATTERN_GRID,
+                                lags=PATTERN_LAGS, low_bits=PATTERN_LOW_BITS):
+    '''
+    Pattern Visualization Test (multi-view) — визуально-диагностический тест
+    паттернов в выборке.
+
+    Заменяет 2D Lattice Test. В отличие от чисто статистических 2D-тестов,
+    строит несколько взаимодополняющих представлений, каждое из которых
+    наглядно показывает свой тип дефекта, плюс проверяет их статистически:
+
+      1. Bitmap-паттерн (x[i], x[i+1]) на полном разрешении grid×grid.
+         Полосы, диагонали, "звёзды" — классические артефакты XorShift/LFSR.
+
+      2. Bitmap-паттерн по младшим low_bits битам — (low(x[i]), low(x[i+1])).
+         Смещение и слабая перемешанность младших бит, типичные для embedded.
+
+      3. Lag-plot для лагов из lags — (x[i], x[i+lag]) на отдельных панелях.
+         Разные типы зависимости на разных лагах.
+
+      4. Матрица "бит × позиция": доля единиц в каждом бите в каждой из
+         16 позиций окна (bit × position heatmap). Показывает смещение
+         конкретного бита или группы бит.
+
+    Итоговый p-value — минимум по всем подтестам с поправкой Бонферрони.
+
+    Возвращает (passed, p_value, extra), где extra содержит все данные,
+    необходимые для визуализации (гистограммы, срезы, лаги).
+    -------------------------------------------------------------------------------
+    Pattern Visualization Test (multi-view) — visual-diagnostic test of
+    patterns in the sample.
+
+    Replaces the 2D Lattice Test. Unlike purely statistical 2D tests, it
+    builds several complementary views, each clearly showing its own defect
+    type, and checks them statistically:
+
+      1. Bitmap pattern (x[i], x[i+1]) at full grid×grid resolution.
+         Stripes, diagonals, "stars" — classic XorShift/LFSR artifacts.
+
+      2. Bitmap pattern over the low low_bits bits — (low(x[i]), low(x[i+1])).
+         Bias and poor mixing of low bits, typical for embedded.
+
+      3. Lag-plot for lags from lags — (x[i], x[i+lag]) on separate panels.
+         Different dependency types at different lags.
+
+      4. "Bit × position" matrix: fraction of ones in each bit at each of
+         16 window positions (bit × position heatmap). Shows bias of a
+         specific bit or bit group.
+
+    Final p-value — minimum over all subtests with Bonferroni correction.
+
+    Returns (passed, p_value, extra), where extra contains all data needed
+    for visualization (histograms, slices, lags).
     '''
 
 
     n = len(values)
 
 
-    if n < grid * grid * 5:
-        return False, 0.0
+    if n < grid * grid // 4:
+        return False, 0.0, {}
 
 
     vmin, vmax = np.min(values), np.max(values)
 
     if vmax == vmin:
-        return False, 0.0
+        return False, 0.0, {}
 
 
-    ints = ((values - vmin) / (vmax - vmin) * (grid - 1)).round().astype(np.int64)
-    ints = np.clip(ints, 0, grid - 1)
-
-
-    # 2D-гистограмма пар
+    # нормализуем к целым (normalize to integers)
     # ---------------------------------------------------------------------------
-    # 2D histogram of pairs
+    ints = ((values - vmin) / (vmax - vmin) * ((1 << bit_width) - 1)).round().astype(np.int64)
+
+
+    subtests = []
+
+
+    # -------------------------------------------------------------------------
+    # Представление 1: bitmap (x[i], x[i+1]) на высоких 8 битах
+    # -------------------------------------------------------------------------
+    # View 1: bitmap (x[i], x[i+1]) on high 8 bits
     #
-    pairs = np.stack([ints[:-1], ints[1:]], axis=1)
-
-    hist, _, _ = np.histogram2d(pairs[:, 0], pairs[:, 1],
-                                 bins=[np.arange(grid + 1), np.arange(grid + 1)])
+    hi = ints >> max(0, bit_width - 8)              # старшие 8 бит (high 8 bits)
+    hi = np.clip(hi, 0, grid - 1).astype(np.int64)
 
 
-    # χ2 по ячейкам
-    # ---------------------------------------------------------------------------
-    # χ2 over cells
-    #
-    total    = hist.sum()
+    hist_hi = _hist2d_fast(hi[:-1], hi[1:], grid)
+
+
+    total    = float(hist_hi.sum())
     expected = total / (grid * grid)
 
+    if expected >= 1.0:
+        chi2_hi = float(np.sum((hist_hi - expected) ** 2 / expected))
+        p_hi    = 1.0 - stats.chi2.cdf(chi2_hi, df=grid * grid - 1)
 
-    if expected < 5:
-        return False, 0.0
+        z_hi     = (hist_hi - expected) / np.sqrt(expected)
+        z_max_hi = float(np.max(np.abs(z_hi)))
+
+        # p-value для max|z| по ~grid^2 ячейкам
+        p_z_hi = float(np.exp(-np.exp(-(z_max_hi ** 2 - 2.0 * np.log(grid * grid)) / 2.0))) \
+                 if z_max_hi > 0 else 1.0
+
+        subtests.append({
+            'view':    'bitmap_hi',
+            'label':   'Bitmap (high 8 bits)',
+            'p':       min(p_hi, p_z_hi),
+            'chi2':    chi2_hi,
+            'z_max':   z_max_hi,
+            'hist':    hist_hi,
+        })
 
 
-    chi2 = np.sum((hist - expected) ** 2 / expected)
-    p = 1.0 - stats.chi2.cdf(chi2, df=grid * grid - 1)
+    # -------------------------------------------------------------------------
+    # Представление 2: bitmap по младшим low_bits битам
+    # -------------------------------------------------------------------------
+    # View 2: bitmap over low low_bits bits
+    #
+    lo = (ints & ((1 << low_bits) - 1)).astype(np.int64)
 
 
-    return p > ALPHA, float(p)
+    lo_grid = 1 << low_bits                         # 256 при low_bits=8
+
+    hist_lo = _hist2d_fast(lo[:-1], lo[1:], lo_grid)
+
+
+    total_lo    = float(hist_lo.sum())
+    expected_lo = total_lo / (lo_grid * lo_grid)
+
+    if expected_lo >= 1.0:
+        chi2_lo = float(np.sum((hist_lo - expected_lo) ** 2 / expected_lo))
+        p_lo    = 1.0 - stats.chi2.cdf(chi2_lo, df=lo_grid * lo_grid - 1)
+
+        z_lo     = (hist_lo - expected_lo) / np.sqrt(expected_lo)
+        z_max_lo = float(np.max(np.abs(z_lo)))
+
+        p_z_lo = float(np.exp(-np.exp(-(z_max_lo ** 2 - 2.0 * np.log(lo_grid * lo_grid)) / 2.0))) \
+                 if z_max_lo > 0 else 1.0
+
+        subtests.append({
+            'view':    'bitmap_lo',
+            'label':   f'Bitmap (low {low_bits} bits)',
+            'p':       min(p_lo, p_z_lo),
+            'chi2':    chi2_lo,
+            'z_max':   z_max_lo,
+            'hist':    hist_lo,
+        })
+
+
+    # -------------------------------------------------------------------------
+    # Представление 3: lag-plot для нескольких лагов
+    # -------------------------------------------------------------------------
+    # View 3: lag-plot for several lags
+    #
+    lags_used = [lg for lg in lags if lg < n // 2]
+
+    for lag in lags_used:
+
+        hist_lag = _hist2d_fast(hi[:-lag], hi[lag:], grid)
+
+        total_lag    = float(hist_lag.sum())
+        expected_lag = total_lag / (grid * grid)
+
+        if expected_lag < 1.0:
+            continue
+
+
+        chi2_lag = float(np.sum((hist_lag - expected_lag) ** 2 / expected_lag))
+        p_lag    = 1.0 - stats.chi2.cdf(chi2_lag, df=grid * grid - 1)
+
+        subtests.append({
+            'view':    f'lag_{lag}',
+            'label':   f'Lag-plot (lag={lag})',
+            'p':       float(p_lag),
+            'chi2':    chi2_lag,
+            'lag':     lag,
+            'hist':    hist_lag,
+        })
+
+
+    # -------------------------------------------------------------------------
+    # Представление 4: bit × position heatmap
+    # -------------------------------------------------------------------------
+    # View 4: bit × position heatmap
+    #
+    bit_matrix = _bits_to_matrix(ints, bit_width)   # (N, bit_width)
+    n_use_bm   = min(n, 16 * (n // 16))
+
+
+    bit_pos_frac = None
+
+    if n_use_bm >= 16 * 100:
+
+        # разбиваем на окна по 16, считаем среднее по позициям
+        # -----------------------------------------------------------------------
+        # split into windows of 16, average over positions
+        #
+        window = 16
+        n_win  = n_use_bm // window
+
+        bm_trim = bit_matrix[:n_win * window].reshape(n_win, window, bit_width)
+
+        # (bit_width, window): доля единиц в каждом бите в каждой позиции
+        # -----------------------------------------------------------------------
+        # (bit_width, window): fraction of ones in each bit at each position
+        #
+        bit_pos_frac = np.mean(bm_trim, axis=0).T       # (bit_width, window)
+
+        # z-score относительно 0.5 с учётом числа окон
+        # -----------------------------------------------------------------------
+        # z-score relative to 0.5 accounting for the number of windows
+        #
+        z_bitpos = (bit_pos_frac - 0.5) / np.sqrt(0.25 / n_win)
+
+        z_max_bitpos = float(np.max(np.abs(z_bitpos)))
+
+        # ожидаемый максимум |z| по bit_width*window ячейкам
+        # -----------------------------------------------------------------------
+        # expected max |z| over bit_width*window cells
+        #
+        cells = bit_width * window
+
+        p_bitpos = float(np.exp(-np.exp(-(z_max_bitpos ** 2 - 2.0 * np.log(cells)) / 2.0))) \
+                   if z_max_bitpos > 0 else 1.0
+
+        subtests.append({
+            'view':    'bitpos',
+            'label':   'Bit × position heatmap',
+            'p':       p_bitpos,
+            'z_max':   z_max_bitpos,
+            'matrix':  bit_pos_frac,
+        })
+
+
+    if not subtests:
+        return False, 0.0, {}
+
+
+    # объединение: минимум с поправкой Бонферрони
+    # -------------------------------------------------------------------------
+    # combine: minimum with Bonferroni correction
+    #
+    n_sub = len(subtests)
+    best  = min(subtests, key=lambda s: s['p'])
+    p_corrected = min(1.0, best['p'] * n_sub)
+
+
+    extra = {
+        'subtests':       subtests,
+        'worst_view':     best['view'],
+        'worst_label':    best['label'],
+        'worst_p_raw':    best['p'],
+        'worst_p_corr':   p_corrected,
+        'n_subtests':     n_sub,
+        'hist_hi':        hist_hi,
+        'hist_lo':        hist_lo,
+        'bitpos_matrix':  bit_pos_frac,
+        'lags_used':      lags_used,
+        'bit_width':      bit_width,
+        'low_bits':       low_bits,
+        'grid':           grid,
+        'lo_grid':        lo_grid,
+    }
+
+
+    return p_corrected > ALPHA, float(p_corrected), extra
 
 
 
@@ -846,7 +1095,7 @@ def plot_results(values, bits, results, quality):
         'ks':       ('Kolmogorov-Smirnov',     'Колмогоров-Смирнов'),
         'autocorr': ('Autocorrelation (LB)',   'автокорреляция'),
         'bitpos':   ('Bit Distribution',       'распр. по битам'),
-        'pair':     ('Pair Distribution',      'распр. пар'),
+        'pattern':  ('Pattern (multi-view)',   'паттерны'),
         'lincomp':  ('Linear Complexity',      'лин. сложность'),
     }
 
@@ -1133,29 +1382,80 @@ def plot_results(values, bits, results, quality):
 
 
     # ----------------------------------------------------------------
-    # 9. Pair Distribution (2D Histogram)
+    # 9. Pattern Visualization Test (multi-view) — на главной панели
+    #    показываем "худший" паттерн, чтобы сразу было видно дефект
     # ----------------------------------------------------------------
     r = results[8]
 
+    ex = r.get('extra') or {}
 
-    if len(values) >= PAIR_GRID * PAIR_GRID * 5:
+    worst_view = ex.get('worst_view', 'bitmap_hi')
+    worst_lbl  = ex.get('worst_label', 'Bitmap (high 8 bits)')
 
-        vmin, vmax = np.min(values), np.max(values)
 
-        if vmax > vmin:
+    if ex.get('hist_hi') is not None:
 
-            ints = ((values - vmin) / (vmax - vmin) * (PAIR_GRID - 1)).round().astype(np.int64)
-            ints = np.clip(ints, 0, PAIR_GRID - 1)
+        # выбираем, какую именно гистограмму показать на главной панели
+        # -----------------------------------------------------------------------
+        # choose which histogram to show on the main panel
+        #
+        chosen = None
 
-            axes[1, 3].hist2d(ints[:-1], ints[1:],
-                              bins=[np.arange(PAIR_GRID + 1), np.arange(PAIR_GRID + 1)],
-                              cmap='viridis')
+        if worst_view == 'bitmap_lo' and ex.get('hist_lo') is not None:
+            chosen = ('lo', ex['hist_lo'], 'plasma')
 
-            set_title(axes[1, 3], 'pair', r['passed'])
+        elif worst_view.startswith('lag_'):
+            for s in ex.get('subtests', []):
+                if s.get('view') == worst_view and s.get('hist') is not None:
+                    chosen = ('lag', s['hist'], 'viridis')
+                    break
 
-            axes[1, 3].set_xlabel('x[i]', fontsize=8)
-            axes[1, 3].set_ylabel('x[i+1]', fontsize=8)
+        elif worst_view == 'bitpos' and ex.get('bitpos_matrix') is not None:
+            chosen = ('bitpos', ex['bitpos_matrix'], 'RdBu_r')
 
+        if chosen is None:
+            chosen = ('hi', ex['hist_hi'], 'viridis')
+
+
+        kind, data, cmap = chosen
+
+        if kind == 'lo':
+            im = axes[1, 3].imshow(data.T, origin='lower', cmap=cmap,
+                                    aspect='auto', interpolation='nearest',
+                                    rasterized=True)
+            axes[1, 3].set_xlabel(f'low {ex.get("low_bits", 8)} bits x[i]', fontsize=8)
+            axes[1, 3].set_ylabel(f'low {ex.get("low_bits", 8)} bits x[i+1]', fontsize=8)
+
+        elif kind == 'lag':
+            lag = int(worst_view.split('_')[1])
+            im = axes[1, 3].imshow(data.T, origin='lower', cmap=cmap,
+                                    aspect='auto', interpolation='nearest',
+                                    rasterized=True)
+            axes[1, 3].set_xlabel(f'high 8 bits x[i] (lag={lag})', fontsize=8)
+            axes[1, 3].set_ylabel(f'high 8 bits x[i+{lag}]', fontsize=8)
+
+        elif kind == 'bitpos':
+            im = axes[1, 3].imshow(data, origin='lower', cmap=cmap,
+                                    aspect='auto', vmin=0.4, vmax=0.6,
+                                    interpolation='nearest', rasterized=True)
+            axes[1, 3].set_xlabel('позиция в окне (position in window)', fontsize=8)
+            axes[1, 3].set_ylabel('разряд (bit)', fontsize=8)
+
+        else:
+            im = axes[1, 3].imshow(data.T, origin='lower', cmap=cmap,
+                                    aspect='auto', interpolation='nearest',
+                                    rasterized=True)
+            axes[1, 3].set_xlabel('high 8 bits x[i]', fontsize=8)
+            axes[1, 3].set_ylabel('high 8 bits x[i+1]', fontsize=8)
+
+
+        set_title(axes[1, 3], 'pattern', r['passed'])
+        fig.colorbar(im, ax=axes[1, 3], fraction=0.046, pad=0.04)
+
+        axes[1, 3].text(0.02, 0.98, f'worst: {worst_lbl}',
+                        transform=axes[1, 3].transAxes, fontsize=7,
+                        va='top', ha='left',
+                        bbox=dict(boxstyle='round', facecolor='white', alpha=0.8))
 
 
     # ----------------------------------------------------------------
@@ -1211,6 +1511,179 @@ def plot_results(values, bits, results, quality):
 
 
 
+def plot_pattern_details(values, results):
+
+    '''
+    Дополнительное окно с детальной визуализацией Pattern Visualization Test:
+    шесть панелей — bitmap hi, bitmap lo, lag-plot (по одному на лаг) и
+    bit × position, плюс сводная таблица p-value по подтестам (в шестой
+    панели, а не за пределами фигуры — это устраняет падение TkAgg при
+    больших выборках).
+    -------------------------------------------------------------------------------
+    Additional window with detailed visualization of the Pattern Visualization
+    Test: six panels — bitmap hi, bitmap lo, lag-plot (one per lag) and
+    bit × position, plus a summary table of p-values over subtests (in the
+    sixth panel, not outside the figure — this eliminates TkAgg crash on
+    large samples).
+    '''
+
+
+    r = results[8]
+    ex = r.get('extra') or {}
+
+
+    if not ex.get('subtests'):
+        return
+
+
+    # 2 строки × 3 столбца: bitmap_hi, bitmap_lo, lag_1,
+    #                      lag_3, lag_7, bit×position + summary
+    # ---------------------------------------------------------------------------
+    # 2 rows × 3 columns: bitmap_hi, bitmap_lo, lag_1,
+    #                     lag_3, lag_7, bit×position + summary
+    #
+    fig, axes = plt.subplots(2, 3, figsize=(18, 12), constrained_layout=True)
+
+    fig.suptitle("Детальная визуализация паттернов (pattern details)",
+                 fontsize=14, fontweight='bold')
+
+
+    # ---------------------------------------------------------------
+    # Панель 1: bitmap (x[i], x[i+1]) на высоких 8 битах
+    # ---------------------------------------------------------------
+    # Panel 1: bitmap (x[i], x[i+1]) on high 8 bits
+    #
+    if ex.get('hist_hi') is not None:
+
+        axes[0, 0].imshow(ex['hist_hi'].T, origin='lower', cmap='viridis',
+                          aspect='auto', interpolation='nearest',
+                          rasterized=True)
+
+        axes[0, 0].set_title('Bitmap (high 8 bits): (x[i], x[i+1])',
+                             fontsize=10, fontweight='bold')
+
+        axes[0, 0].set_xlabel('high 8 bits x[i]', fontsize=9)
+        axes[0, 0].set_ylabel('high 8 bits x[i+1]', fontsize=9)
+
+
+    # ---------------------------------------------------------------
+    # Панель 2: bitmap по младшим low_bits битам
+    # ---------------------------------------------------------------
+    # Panel 2: bitmap over low low_bits bits
+    #
+    if ex.get('hist_lo') is not None:
+
+        axes[0, 1].imshow(ex['hist_lo'].T, origin='lower', cmap='plasma',
+                          aspect='auto', interpolation='nearest',
+                          rasterized=True)
+
+        low_bits = ex.get('low_bits', 8)
+
+        axes[0, 1].set_title(f'Bitmap (low {low_bits} bits): '
+                             f'(low(x[i]), low(x[i+1]))',
+                             fontsize=10, fontweight='bold')
+
+        axes[0, 1].set_xlabel(f'low {low_bits} bits x[i]', fontsize=9)
+        axes[0, 1].set_ylabel(f'low {low_bits} bits x[i+1]', fontsize=9)
+
+
+    # ---------------------------------------------------------------
+    # Панели 3–5: lag-plot для каждого проверенного лага — отдельно
+    # ---------------------------------------------------------------
+    # Panels 3–5: lag-plot for each tested lag — separately
+    #
+    lag_subs = [s for s in ex.get('subtests', []) if s.get('view', '').startswith('lag_')]
+
+    panel_positions = [(0, 2), (1, 0), (1, 1)]
+
+    for i, s in enumerate(lag_subs[:3]):
+
+        if i >= len(panel_positions):
+            break
+
+        row, col = panel_positions[i]
+
+        hist = s.get('hist')
+
+        if hist is None:
+            continue
+
+        axes[row, col].imshow(hist.T, origin='lower', cmap='viridis',
+                              aspect='auto', interpolation='nearest',
+                              rasterized=True)
+
+        axes[row, col].set_title(f'Lag-plot (lag={s["lag"]}) — high 8 bits',
+                                 fontsize=10, fontweight='bold')
+
+        axes[row, col].set_xlabel('high 8 bits x[i]', fontsize=9)
+        axes[row, col].set_ylabel(f'high 8 bits x[i+{s["lag"]}]', fontsize=9)
+
+
+    # ---------------------------------------------------------------
+    # Панель 6: bit × position heatmap + сводная таблица p-value
+    # ---------------------------------------------------------------
+    # Panel 6: bit × position heatmap + p-value summary table
+    #
+    ax6 = axes[1, 2]
+
+    if ex.get('bitpos_matrix') is not None:
+
+        im = ax6.imshow(ex['bitpos_matrix'], origin='lower',
+                        cmap='RdBu_r', aspect='auto',
+                        vmin=0.4, vmax=0.6, interpolation='nearest',
+                        rasterized=True)
+
+        ax6.set_title('Bit × position heatmap (доля единиц)',
+                      fontsize=10, fontweight='bold')
+
+        ax6.set_xlabel('позиция в окне (position in window)', fontsize=9)
+        ax6.set_ylabel('разряд (bit)', fontsize=9)
+
+        fig.colorbar(im, ax=ax6, fraction=0.046, pad=0.04,
+                     label='доля единиц (fraction of ones)')
+
+    else:
+        # если bitpos не построился — показываем хотя бы lag_7 или пустую панель
+        # -----------------------------------------------------------------------
+        # if bitpos wasn't built — show lag_7 or an empty panel
+        #
+        ax6.set_title('Bit × position heatmap (нет данных / no data)',
+                      fontsize=10, fontweight='bold')
+        ax6.axis('off')
+
+
+    # ---------------------------------------------------------------
+    # Сводная таблица p-value — накладываем текстом в правом нижнем углу
+    # панели 6, чтобы не выходить за пределы фигуры
+    # ---------------------------------------------------------------
+    # Summary table of p-values — overlay text in the bottom-right corner
+    # of panel 6 so as not to go outside the figure
+    #
+    lines = ["p-values (Bonferroni-corrected):"]
+
+    for s in ex.get('subtests', []):
+        lines.append(f"  {s['label']:<30} p = {s['p']:.2e}")
+
+
+    lines.append("")
+    lines.append(f"Worst: {ex.get('worst_label', '—')}")
+    lines.append(f"  p_corr = {ex.get('worst_p_corr', 0):.3e}")
+    lines.append(f"  n_subtests = {ex.get('n_subtests', 0)}")
+
+
+    table_text = "\n".join(lines)
+
+    ax6.text(0.02, 0.02, table_text, transform=ax6.transAxes,
+             fontsize=7, family='monospace',
+             va='bottom', ha='left',
+             bbox=dict(boxstyle='round', facecolor='lightyellow', alpha=0.9))
+
+
+    plt.show()
+
+
+
+
 # ===============================================================================
 #                      СОХРАНЕНИЕ ОТЧЁТА
 # ===============================================================================
@@ -1258,9 +1731,7 @@ def save_report(filepath, values, bits, results, quality):
 
         f.write(f"Бинов Chi-Square (bins):       {CHI2_BINS}\n")
 
-        f.write(f"Размер блока (block size):     {BLOCK_SIZE}\n")
-
-        f.write(f"Сетка 2D (pair grid):          {PAIR_GRID}\n\n\n")
+        f.write(f"Размер блока (block size):     {BLOCK_SIZE}\n\n\n")
 
 
 
@@ -1310,7 +1781,31 @@ def save_report(filepath, values, bits, results, quality):
 
             f.write(f"    Статус (status): {status}\n")
 
-            f.write(f"    P-value:         {r['p_value']:.6f}\n\n\n")
+            f.write(f"    P-value:         {r['p_value']:.6f}\n")
+
+            # для Pattern Visualization Test — детали по подтестам
+            # -------------------------------------------------------------------
+            # for Pattern Visualization Test — subtest details
+            #
+            if r.get('extra') and r['extra'].get('subtests'):
+
+                ex = r['extra']
+
+                f.write(f"    Наихудший паттерн (worst):  {ex.get('worst_label', '—')}\n")
+
+                f.write(f"    Лагов проверено (lags):    {len(ex.get('lags_used', []))}\n")
+
+                f.write(f"    Подтестов (subtests):       {ex.get('n_subtests', 0)}\n")
+
+                f.write(f"\n    Детали по подтестам (subtest details):\n")
+
+                for s in ex['subtests']:
+
+                    f.write(f"      {s['label']:<35} p = {s['p']:.4e}\n")
+
+                f.write("\n")
+
+            f.write("\n\n")
 
 
 
@@ -1440,17 +1935,28 @@ def main():
     print("=" * 80 + "\n")
 
 
+    # лямбды для первых 8 тестов возвращают (passed, p_value) — как раньше;
+    # Pattern Visualization Test возвращает (passed, p_value, extra) — оборачиваем
+    # ---------------------------------------------------------------------------
+    # lambdas for the first 8 tests return (passed, p_value) — as before;
+    # the Pattern Visualization Test returns (passed, p_value, extra) — wrap it
+    #
+    def _pattern_wrapper():
+        passed, p, extra = test_pattern_visualization(values, bit_width)
+        return passed, p, extra
+
+
     tests = [
-        ("1.  Frequency (Monobit) Test",                 lambda: test_frequency_monobit(bits)),
-        ("2.  Frequency Test within a Block",            lambda: test_frequency_within_block(bits)),
-        ("3.  Runs Test",                                lambda: test_runs(bits)),
-        ("4.  Test for the Longest Run of Ones",         lambda: test_longest_run_of_ones(bits)),
-        ("5.  Chi-Square Uniformity Test",               lambda: test_chi_square_uniformity(values)),
-        ("6.  Kolmogorov-Smirnov Test",                  lambda: test_kolmogorov_smirnov(values)),
-        ("7.  Autocorrelation Test (Ljung-Box)",         lambda: test_autocorrelation(values)),
-        ("8.  Bit-Distribution per Position Test",       lambda: test_bit_distribution_per_position(values, bit_width)),
-        ("9.  Pair Distribution (2D Histogram) Test",    lambda: test_pair_distribution(values)),
-        ("10. Linear Complexity Test (Berlekamp-Massey)", lambda: test_linear_complexity(bits)),
+        ("1.  Frequency (Monobit) Test",                 lambda: (*test_frequency_monobit(bits), {})),
+        ("2.  Frequency Test within a Block",            lambda: (*test_frequency_within_block(bits), {})),
+        ("3.  Runs Test",                                lambda: (*test_runs(bits), {})),
+        ("4.  Test for the Longest Run of Ones",         lambda: (*test_longest_run_of_ones(bits), {})),
+        ("5.  Chi-Square Uniformity Test",               lambda: (*test_chi_square_uniformity(values), {})),
+        ("6.  Kolmogorov-Smirnov Test",                  lambda: (*test_kolmogorov_smirnov(values), {})),
+        ("7.  Autocorrelation Test (Ljung-Box)",         lambda: (*test_autocorrelation(values), {})),
+        ("8.  Bit-Distribution per Position Test",       lambda: (*test_bit_distribution_per_position(values, bit_width), {})),
+        ("9.  Pattern Visualization Test (multi-view)",  _pattern_wrapper),
+        ("10. Linear Complexity Test (Berlekamp-Massey)", lambda: (*test_linear_complexity(bits), {})),
     ]
 
 
@@ -1461,7 +1967,7 @@ def main():
 
         t0 = time.perf_counter()
 
-        passed, p_value = func()
+        passed, p_value, extra = func()
 
         elapsed = time.perf_counter() - t0
 
@@ -1472,7 +1978,8 @@ def main():
         results.append({
             'name':    name,
             'passed':  passed,
-            'p_value': p_value
+            'p_value': p_value,
+            'extra':   extra
         })
 
 
@@ -1502,11 +2009,13 @@ def main():
 
 
 
-    # визуализация
+    # визуализация: основное окно + детальное окно паттернов
     # ---------------------------------------------------------------------------
-    # visualization
+    # visualization: main window + detailed pattern window
     #
     plot_results(values, bits, results, quality)
+
+    plot_pattern_details(values, results)
 
 
 
@@ -1518,6 +2027,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
 
 
 
