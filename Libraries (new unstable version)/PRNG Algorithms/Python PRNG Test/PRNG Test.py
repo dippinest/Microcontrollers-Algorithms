@@ -96,7 +96,7 @@ RANK_BLOCKS         = 200
 PATTERN_LAGS       = (1, 2, 3, 5, 7, 11)
 PATTERN_BASE_LOW   = 8
 PATTERN_MAX_LOW    = 10
-PATTERN_MAX_GRID   = 128         # ограничили: 256×256 — статистически нестабильно на N<10^7
+PATTERN_MAX_GRID   = 128         # ограничили: 256x256 — статистически нестабильно на N<10^7
 
 PLOT_MAX_POINTS = 500_000
 
@@ -435,13 +435,13 @@ def _adaptive_pattern_grid(n_values):
     Авто-выбор grid для pattern.
 
     ВАЖНО: 2D χ² статистически нестабилен при expected/ячейку < 20.
-    Ограничиваем grid так, чтобы expected ≥ 20:
+    Ограничиваем grid так, чтобы expected >= 20:
       grid = min(128, sqrt(n / 20))
     -------------------------------------------------------------------------------
     Auto-select pattern grid.
 
     IMPORTANT: 2D χ² is statistically unstable when expected/cell < 20.
-    Cap grid so that expected ≥ 20:
+    Cap grid so that expected >= 20:
       grid = min(128, sqrt(n / 20))
     '''
 
@@ -470,10 +470,10 @@ def _adaptive_pattern_grid(n_values):
 
 def test_frequency_monobit(bits):
     '''
-    Frequency (Monobit) Test — баланс единиц и нулей
+    Frequency (Monobit) Test - баланс единиц и нулей
     (NIST SP 800-22, раздел 2.1)
     -------------------------------------------------------------------------------
-    Frequency (Monobit) Test — balance of ones and zeros
+    Frequency (Monobit) Test - balance of ones and zeros
     '''
 
 
