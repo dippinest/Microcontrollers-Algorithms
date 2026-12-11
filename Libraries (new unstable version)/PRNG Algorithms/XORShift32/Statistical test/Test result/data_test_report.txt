@@ -1,0 +1,145 @@
+======================================================================
+	ОТЧЕТ О ТЕСТИРОВАНИИ ГЕНЕРАТОРА ПСЕВДОСЛУЧАЙНЫХ ЧИСЕЛ
+	(PRNG TESTING REPORT)
+======================================================================
+
+
+Дата и время (date and time):  2026-12-11 19:25:15
+Исходный файл (source file):   R:\data.bin
+Формат (format):               uint32 (bit_width=32)
+Количество чисел (count):      100000000
+Количество битов (bits):       3200000000
+Тип данных (dtype):            uint32
+Уровень значимости (alpha):    0.01
+
+
+----------------------------------------------------------------------
+	ОСНОВНАЯ СТАТИСТИКА (BASIC STATISTICS)
+----------------------------------------------------------------------
+
+
+	Минимум (min):               1349.000000
+	Максимум (max):              4294962138.000000
+	Среднее (mean):              2147872868.825341
+	Медиана (median):            2147400847.000000
+	Стандартное отклонение (std):       1240397518.173721
+	Асимметрия (skewness):       -0.000606
+	Эксцесс (kurtosis):          -1.201110
+
+
+----------------------------------------------------------------------
+	РЕЗУЛЬТАТЫ ТЕСТОВ (TEST RESULTS)
+----------------------------------------------------------------------
+
+
+  1.  Frequency (Monobit) Test
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.023811
+
+
+  2.  Frequency Test within a Block
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.140729
+    block_size:      524288
+    num_blocks:      6103
+
+
+  3.  Runs Test
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.628113
+
+
+  4.  Test for the Longest Run of Ones
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.492111
+    num_blocks:      10000
+    M (longest run): 10000
+
+
+  5.  Chi-Square Uniformity Test
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.957769
+    num_bins:        8192
+
+
+  6.  Kolmogorov-Smirnov Test
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.777570
+    sample_size:     500000
+
+
+  7.  Autocorrelation Test (Ljung-Box)
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.143132
+    sample_size:     1000000
+
+
+  8.  Bit-Distribution per Position Test
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.520734
+    max |Δ_bit|:     1.1031e-04
+
+
+  9.  Pattern Visualization Test (multi-view)
+    Статус (status): ПРОЙДЕН (PASSED)
+    P-value:         0.999366
+    pattern p_combined: 9.9937e-01 (Fisher)
+    worst pattern:      Lag-plot (lag=7)
+    n_subtests:         9
+    n_independent:      4
+      Bitmap (x[i], x[i+1])               p = 1.0000e+00  [occupancy]
+      Bitmap (low 8 bits)                 p = 1.0000e+00  [occupancy]
+      Lag-plot (lag=1)                    p = 4.1896e-01  [corr]
+      Lag-plot (lag=2)                    p = 5.5910e-01  [corr]
+      Lag-plot (lag=3)                    p = 9.5476e-01  [corr]
+      Lag-plot (lag=5)                    p = 6.7185e-01  [corr]
+      Lag-plot (lag=7)                    p = 1.7204e-01  [corr]
+      Lag-plot (lag=11)                   p = 6.7622e-01  [corr]
+      Bit × position heatmap              p = 6.8479e-01  [z_max + Bonferroni]
+
+
+  10. Linear / Rank Test (nist)
+    Статус (status): НЕ ПРОЙДЕН (FAILED)
+    P-value:         0.000000
+    mode:            nist
+    block_size:      1000
+    n_blocks:        200
+    expected L:      500.00  (std=23.04)
+    mean L:          500.15
+    median L:        500
+    min / max L:     497 / 504
+    ratio (med/exp): 1.0000
+    has_local_dip:   False
+    worst_block:     idx=27, L=497
+
+
+----------------------------------------------------------------------
+	ИТОГОВАЯ ОЦЕНКА КАЧЕСТВА (FINAL QUALITY ASSESSMENT)
+----------------------------------------------------------------------
+
+
+  Пройдено тестов (passed):   9/10
+  Провалено (failed):         1
+  Пропущено (skipped):        0
+  Выполнено (executed):       10
+  Соотношение (ratio raw):    90.0%
+  Соотношение (ratio exec):   90.0%
+  Доля пропусков (skip):      0.0%
+  Биномиальный p-value:       0.995734
+  Категория (grade):          ОТЛИЧНО (EXCELLENT)
+
+
+  ВАЖНО: пропущенный тест НЕ считается пройденным.
+  Оценка ОТЛИЧНО требует: skip ≤ 10%, passed/total ≥ 90%,
+  failed ≤ 1, p_binom ≥ 0.5.
+
+
+  Для сертификации используйте NIST SP 800-22 / TestU01 / PractRand.
+
+
+======================================================================
+	КОНЕЦ ОТЧЕТА (END OF REPORT)
+======================================================================
+
+
+
