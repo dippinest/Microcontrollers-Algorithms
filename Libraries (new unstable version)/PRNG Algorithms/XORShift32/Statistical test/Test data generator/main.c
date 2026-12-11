@@ -12,7 +12,7 @@
 // -------------------------------------------------------------------------------
 // name of the generated file
 //
-const char filename[] = "data.csv";
+const char filename[] = "data.bin";
 
 
 // количество генерируемых значений
