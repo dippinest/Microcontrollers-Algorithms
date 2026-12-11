@@ -19,7 +19,7 @@ const char filename[] = "data.bin";
 // -------------------------------------------------------------------------------
 // number of generated values
 //
-const size_t num_of_prng_values = 1000000000;
+const size_t num_of_prng_values = 100000000;
 
 
 // начальное значение генератора (seed)
