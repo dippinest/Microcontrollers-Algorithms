@@ -12,14 +12,14 @@
 // -------------------------------------------------------------------------------
 // name of the generated file
 //
-const char filename[] = "data.bin";
+const char filename[] = "R:data.bin";
 
 
-// количество генерируемых значений
+// количество генерируемых значений (1 миллиард значений)
 // -------------------------------------------------------------------------------
-// number of generated values
+// number of generated values (1 billion values)
 //
-const size_t num_of_prng_values = 100000000;
+const size_t num_of_prng_values = 1000000000;
 
 
 // начальное значение генератора (seed)
