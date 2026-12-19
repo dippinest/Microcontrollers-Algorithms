@@ -54,10 +54,10 @@
 
 typedef struct
 {
-	uint32_t seed_0;
-	uint32_t seed_1;
-	uint32_t seed_2;
-	uint32_t seed_3;
+	uint32_t state_0;
+	uint32_t state_1;
+	uint32_t state_2;
+	uint32_t state_3;
 	
 } XORShift128_t;
 
