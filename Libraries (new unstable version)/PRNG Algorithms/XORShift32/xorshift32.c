@@ -44,7 +44,7 @@ uint32_t XORShift32_Get_Value_From_Range(XORShift32_t *generator, uint32_t min, 
 {
 	if (min == max)
 	{
-		return 0;
+		return min;
 	}
 	
 	if (min > max)
