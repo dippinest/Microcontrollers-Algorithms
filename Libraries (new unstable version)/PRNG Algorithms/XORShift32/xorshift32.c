@@ -36,7 +36,7 @@ uint32_t XORShift32_Get_Value(XORShift32_t *generator)
 
 bool XORShift32_Get_Bool_Value(XORShift32_t *generator)
 {
-	return (bool)(XORShift32_Get_Value(generator) & (1UL << 31));
+	return (bool)(XORShift32_Get_Value(generator) & 0x80000000);
 }
 
 
