@@ -14,10 +14,10 @@ void XORShift128_Initialize_Object
 	uint32_t seed_3
 )
 {
-	generator->seed_0 = seed_0;
-	generator->seed_1 = seed_1;
-	generator->seed_2 = seed_2;
-	generator->seed_3 = seed_3;
+	generator->state_0 = seed_0;
+	generator->state_1 = seed_1;
+	generator->state_2 = seed_2;
+	generator->state_3 = seed_3;
 }
 
 
@@ -26,20 +26,20 @@ void XORShift128_Initialize_Object
 
 uint32_t XORShift128_Get_Value(XORShift128_t *generator)
 {
-	uint32_t t = generator->seed_3;
+	uint32_t t = generator->state_3;
 	
-	uint32_t s = generator->seed_0;
+	uint32_t s = generator->state_0;
 	
-	generator->seed_3 = generator->seed_2;
-	generator->seed_2 = generator->seed_1;
-	generator->seed_1 = s;
+	generator->state_3 = generator->state_2;
+	generator->state_2 = generator->state_1;
+	generator->state_1 = s;
 	
 	t ^= (t << 11);
 	t ^= (t >> 8);
 	
-	generator->seed_0 = t ^ s ^ (s >> 19);
+	generator->state_0 = t ^ s ^ (s >> 19);
 	
-	return generator->seed_0;
+	return generator->state_0;
 }
 
 
