@@ -40,31 +40,49 @@ bool XORShift32_Get_Bool_Value(XORShift32_t *generator)
 }
 
 
-
-
-uint32_t XORShift32_Get_UInt32_Value(XORShift32_t *generator, uint32_t min, uint32_t max)
+uint32_t XORShift32_Get_Value_From_Range(XORShift32_t *generator, uint32_t min, uint32_t max)
 {
+	if (min == max)
+	{
+		return 0;
+	}
+	
+	if (min > max)
+	{
+		uint32_t tmp = min;
+		
+		min = max;
+		
+		max = tmp;
+	}
+	
+	
 	uint32_t r = XORShift32_Get_Value(generator);
 
 	return min + (r % (max - min));
 }
 
-int32_t XORShift32_Get_Int32_Value(XORShift32_t *generator, int32_t min, int32_t max)
+
+uint32_t XORShift32_Get_Value_From_Range_Without_Bias(XORShift32_t *generator, uint32_t min, uint32_t max)
 {
-	uint32_t r = XORShift32_Get_UInt32_Value(generator, (uint32_t)min, (uint32_t)max);
-
-	return (int32_t)r;
-}
-
-
-
-
-uint32_t XORShift32_Get_UInt32_Value_Without_Bias(XORShift32_t *generator, uint32_t min, uint32_t max)
-{
-	uint32_t range = max - min;
+	if (min == max)
+	{
+		return 0;
+	}
 	
+	if (min > max)
+	{
+		uint32_t tmp = min;
+		
+		min = max;
+		
+		max = tmp;
+	}
+	
+	
+	uint32_t range = max - min;
 
-	uint32_t limit = (uint32_t)(0U - range) % range;
+	uint32_t limit = (uint32_t)(0UL - range) % range;
 	
 
 	if (limit == 0)
@@ -73,7 +91,7 @@ uint32_t XORShift32_Get_UInt32_Value_Without_Bias(XORShift32_t *generator, uint3
 	}
 	
 
-	uint32_t threshold = 0U - limit;
+	uint32_t threshold = 0UL - limit;
 
 	uint32_t r;
 	
@@ -86,41 +104,6 @@ uint32_t XORShift32_Get_UInt32_Value_Without_Bias(XORShift32_t *generator, uint3
 	
 
 	return min + (r % range);
-}
-
-int32_t XORShift32_Get_Int32_Value_Without_Bias(XORShift32_t *generator, int32_t min, int32_t max)
-{
-	uint32_t range = (uint32_t)max - (uint32_t)min;
-
-	uint32_t limit = (uint32_t)(0U - range) % range;
-
-
-	uint32_t offset;
-
-
-	if (limit == 0)
-	{
-		offset = XORShift32_Get_Value(generator) % range;
-	}
-	else
-	{
-		uint32_t threshold = 0U - limit;
-
-		uint32_t r;
-		
-
-		do
-		{
-			r = XORShift32_Get_Value(generator);
-		}
-		while (r >= threshold);
-		
-
-		offset = r % range;
-	}
-
-
-	return (int32_t)((uint32_t)min + offset);
 }
 
 
