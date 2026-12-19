@@ -48,7 +48,7 @@ uint32_t XORShift128_Get_Value(XORShift128_t *generator)
 
 bool XORShift128_Get_Bool_Value(XORShift128_t *generator)
 {
-	return (bool)(XORShift128_Get_Value(generator) & (1UL << 31));
+	return (bool)(XORShift128_Get_Value(generator) & 0x80000000);
 }
 
 
