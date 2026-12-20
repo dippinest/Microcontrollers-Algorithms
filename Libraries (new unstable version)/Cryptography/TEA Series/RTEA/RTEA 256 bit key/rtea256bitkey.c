@@ -9,13 +9,13 @@ static void _RTEA256BitKey_64bit_Block_Encrypt(void* _64bit_block, const void* k
 	uint32_t* a = &(((uint32_t*)_64bit_block)[0]);
 	uint32_t* b = &(((uint32_t*)_64bit_block)[1]);
 
-	for (int8_t i = 0; i < 64; ++i)
+	for (uint8_t i = 0; i < 64; ++i)
 	{
-		*a += *b + ((*b << 6) ^ (*b >> 8)) + ((uint32_t*)key_256bit)[i & 0b111] + i;
+		*a += *b + ((*b << 6) ^ (*b >> 8)) + ((uint32_t*)key_256bit)[i & 7] + i;
 
 		++i;
 
-		*b += *a + ((*a << 6) ^ (*a >> 8)) + ((uint32_t*)key_256bit)[i & 0b111] + i;
+		*b += *a + ((*a << 6) ^ (*a >> 8)) + ((uint32_t*)key_256bit)[i & 7] + i;
 	}
 }
 
@@ -25,13 +25,13 @@ static void _RTEA256BitKey_64bit_Block_Decrypt(void* _64bit_block, const void* k
 	uint32_t* a = &(((uint32_t*)_64bit_block)[0]);
 	uint32_t* b = &(((uint32_t*)_64bit_block)[1]);
 
-	for (int8_t i = 63; i >= 0; --i)
+	for (uint8_t i = 63; i < 255; --i)
 	{
-		*b -= *a + ((*a << 6) ^ (*a >> 8)) + ((uint32_t*)key_256bit)[i & 0b111] + i;
+		*b -= *a + ((*a << 6) ^ (*a >> 8)) + ((uint32_t*)key_256bit)[i & 7] + i;
 
 		--i;
 
-		*a -= *b + ((*b << 6) ^ (*b >> 8)) + ((uint32_t*)key_256bit)[i & 0b111] + i;
+		*a -= *b + ((*b << 6) ^ (*b >> 8)) + ((uint32_t*)key_256bit)[i & 7] + i;
 	}
 }
 
@@ -40,9 +40,10 @@ static void _RTEA256BitKey_64bit_Block_Decrypt(void* _64bit_block, const void* k
 uint32_t RTEA256BitKey_Encrypt_ECB(void* data, const uint32_t data_size, const void* key_256bit)
 {
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		_RTEA256BitKey_64bit_Block_Encrypt((uint8_t*)data + num_of_encrypted_bytes, key_256bit);
 	}
@@ -54,9 +55,10 @@ uint32_t RTEA256BitKey_Encrypt_ECB(void* data, const uint32_t data_size, const v
 uint32_t RTEA256BitKey_Decrypt_ECB(void* data, const uint32_t data_size, const void* key_256bit)
 {
 	uint32_t num_of_decrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 8)
+
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 8)
 	{
 		_RTEA256BitKey_64bit_Block_Decrypt((uint8_t*)data + num_of_decrypted_bytes, key_256bit);
 	}
@@ -70,9 +72,10 @@ uint32_t RTEA256BitKey_Encrypt_CBC(void* init_vector_64bit, void* data, const ui
 	uint8_t *vector = (uint8_t*)init_vector_64bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -94,13 +97,13 @@ uint32_t RTEA256BitKey_Encrypt_CBC(void* init_vector_64bit, void* data, const ui
 uint32_t RTEA256BitKey_Decrypt_CBC(void* init_vector_64bit, void* data, const uint32_t data_size, const void* key_256bit)
 {
 	uint8_t *vector_1 = (uint8_t*)init_vector_64bit;
-	
 	uint8_t vector_2[8];
 
 	uint32_t num_of_decrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 8)
+
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -126,13 +129,13 @@ uint32_t RTEA256BitKey_Decrypt_CBC(void* init_vector_64bit, void* data, const ui
 uint32_t RTEA256BitKey_Encrypt_PCBC(void* init_vector_64bit, void* data, const uint32_t data_size, const void* key_256bit)
 {
 	uint8_t *vector_1 = (uint8_t*)init_vector_64bit;
-	
 	uint8_t vector_2[8];
 
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -155,13 +158,13 @@ uint32_t RTEA256BitKey_Encrypt_PCBC(void* init_vector_64bit, void* data, const u
 uint32_t RTEA256BitKey_Decrypt_PCBC(void* init_vector_64bit, void* data, const uint32_t data_size, const void* key_256bit)
 {
 	uint8_t *vector_1 = (uint8_t*)init_vector_64bit;
-	
 	uint8_t vector_2[8];
 
 	uint32_t num_of_decrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 8)
+
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -186,9 +189,10 @@ uint32_t RTEA256BitKey_Encrypt_CFB(void* init_vector_64bit, void* data, const ui
 	uint8_t *vector = (uint8_t*)init_vector_64bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		_RTEA256BitKey_64bit_Block_Encrypt(vector, key_256bit);
 
@@ -206,13 +210,13 @@ uint32_t RTEA256BitKey_Encrypt_CFB(void* init_vector_64bit, void* data, const ui
 uint32_t RTEA256BitKey_Decrypt_CFB(void* init_vector_64bit, void* data, const uint32_t data_size, const void* key_256bit)
 {
 	uint8_t *vector_1 = (uint8_t*)init_vector_64bit;
-	
 	uint8_t vector_2[8];
 
 	uint32_t num_of_decrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 8)
+
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -240,9 +244,10 @@ uint32_t RTEA256BitKey_Encrypt_OFB(void* init_vector_64bit, void* data, const ui
 	uint8_t *vector = (uint8_t*)init_vector_64bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		_RTEA256BitKey_64bit_Block_Encrypt(vector, key_256bit);
 
@@ -267,24 +272,27 @@ uint32_t RTEA256BitKey_Decrypt_OFB(void* init_vector_64bit, void* data, const ui
 
 void *RTEA256BitKey_Encrypt_CTR(void *init_vector_64bit, void *_64bit_block, const void *key_256bit)
 {
+	uint8_t counter[8];
+
+	for (uint8_t i = 0; i < 8; ++i)
+	{
+		counter[i] = ((uint8_t*)init_vector_64bit)[i];
+	}
+
+	_RTEA256BitKey_64bit_Block_Encrypt(counter, key_256bit);
+
+	for (uint8_t i = 0; i < 8; ++i)
+	{
+		((uint8_t*)_64bit_block)[i] ^= counter[i];
+	}
+
 	uint32_t *_32bit_vector_left_path  = &(((uint32_t*)init_vector_64bit)[0]);
 	uint32_t *_32bit_vector_right_path = &(((uint32_t*)init_vector_64bit)[1]);
-	
-	
-	_RTEA256BitKey_64bit_Block_Encrypt(_64bit_block, key_256bit);
-	
-	
-	//
-	// В данной реализации счётчик на основе
-	// инициализирующего вектора инкрементируется полностью
-	//
-	// ===============================================================================
-	//
-	// In this implementation, the counter is fully
-	// incremented based on the initializing vector
-	//
+
+
+
 	++(*_32bit_vector_right_path);
-	
+
 	if (*_32bit_vector_right_path == 0)
 	{
 		++(*_32bit_vector_left_path);
@@ -295,32 +303,8 @@ void *RTEA256BitKey_Encrypt_CTR(void *init_vector_64bit, void *_64bit_block, con
 
 void *RTEA256BitKey_Decrypt_CTR(void *init_vector_64bit, void *_64bit_block, const void *key_256bit)
 {
-	uint32_t *_32bit_vector_left_path  = &(((uint32_t*)init_vector_64bit)[0]);
-	uint32_t *_32bit_vector_right_path = &(((uint32_t*)init_vector_64bit)[1]);
-	
-	
-	_RTEA256BitKey_64bit_Block_Decrypt(_64bit_block, key_256bit);
-	
-	
-	//
-	// В данной реализации счётчик на основе
-	// инициализирующего вектора инкрементируется полностью
-	//
-	// ===============================================================================
-	//
-	// In this implementation, the counter is fully
-	// incremented based on the initializing vector
-	//
-	++(*_32bit_vector_right_path);
-	
-	if (*_32bit_vector_right_path == 0)
-	{
-		++(*_32bit_vector_left_path);
-	}
-
-	return _64bit_block;
+	return RTEA256BitKey_Encrypt_CTR(init_vector_64bit, _64bit_block, key_256bit);
 }
-
 
 
 
