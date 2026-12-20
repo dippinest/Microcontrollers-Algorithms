@@ -3,10 +3,16 @@
 #include "xtea2.h"
 
 
-
 static uint32_t _rol(uint32_t base, uint8_t shift)
 {
 	shift &= 0x1F;
+	
+	if (shift == 0)
+	{
+		return base;
+	}
+	
+	
 	return (base << shift) | (base >> (32 - shift));
 }
 
@@ -73,11 +79,12 @@ static void _XTEA2_128bit_Block_Decrypt(void *_128bit_block, const void *key_128
 uint32_t XTEA2_Encrypt_ECB(void *data, const uint32_t data_size, const void *key_128bit, uint8_t num_of_rounds)
 {
 	uint32_t num_of_encrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 16)
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 16)
 	{
-		_XTEA2_128bit_Block_Encrypt(data + num_of_encrypted_bytes, key_128bit, num_of_rounds);
+		_XTEA2_128bit_Block_Encrypt((uint8_t*)data + num_of_encrypted_bytes, key_128bit, num_of_rounds);
 	}
 
 	return num_of_encrypted_bytes;
@@ -86,11 +93,12 @@ uint32_t XTEA2_Encrypt_ECB(void *data, const uint32_t data_size, const void *key
 uint32_t XTEA2_Decrypt_ECB(void *data, const uint32_t data_size, const void *key_128bit, uint8_t num_of_rounds)
 {
 	uint32_t num_of_decrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 16)
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 16)
 	{
-		_XTEA2_128bit_Block_Decrypt(data + num_of_decrypted_bytes, key_128bit, num_of_rounds);
+		_XTEA2_128bit_Block_Decrypt((uint8_t*)data + num_of_decrypted_bytes, key_128bit, num_of_rounds);
 	}
 
 	return num_of_decrypted_bytes;
@@ -101,16 +109,17 @@ uint32_t XTEA2_Encrypt_CBC(void *init_vector_128bit, void *data, const uint32_t 
 	uint8_t *vector = (uint8_t*)init_vector_128bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 16)
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 16)
 	{
 		for (uint8_t i = 0; i < 16; ++i)
 		{
 			(((uint8_t*)data) + num_of_encrypted_bytes)[i] ^= vector[i];
 		}
 
-		_XTEA2_128bit_Block_Encrypt(data + num_of_encrypted_bytes, key_128bit, num_of_rounds);
+		_XTEA2_128bit_Block_Encrypt((uint8_t*)data + num_of_encrypted_bytes, key_128bit, num_of_rounds);
 
 		for (uint8_t i = 0; i < 16; ++i)
 		{
@@ -128,16 +137,17 @@ uint32_t XTEA2_Decrypt_CBC(void *init_vector_128bit, void *data, const uint32_t 
 	uint8_t vector_2[16];
 
 	uint32_t num_of_decrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 16)
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 16)
 	{
 		for (uint8_t i = 0; i < 16; ++i)
 		{
 			vector_2[i] = (((uint8_t*)data) + num_of_decrypted_bytes)[i];
 		}
 
-		_XTEA2_128bit_Block_Decrypt(data + num_of_decrypted_bytes, key_128bit, num_of_rounds);
+		_XTEA2_128bit_Block_Decrypt((uint8_t*)data + num_of_decrypted_bytes, key_128bit, num_of_rounds);
 
 		for (uint8_t i = 0; i < 16; ++i)
 		{
@@ -159,9 +169,10 @@ uint32_t XTEA2_Encrypt_PCBC(void *init_vector_128bit, void *data, const uint32_t
 	uint8_t vector_2[16];
 
 	uint32_t num_of_encrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 16)
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 16)
 	{
 		for (uint8_t i = 0; i < 16; ++i)
 		{
@@ -169,7 +180,7 @@ uint32_t XTEA2_Encrypt_PCBC(void *init_vector_128bit, void *data, const uint32_t
 			(((uint8_t*)data) + num_of_encrypted_bytes)[i] ^= vector_1[i];
 		}
 
-		_XTEA2_128bit_Block_Encrypt(data + num_of_encrypted_bytes, key_128bit, num_of_rounds);
+		_XTEA2_128bit_Block_Encrypt((uint8_t*)data + num_of_encrypted_bytes, key_128bit, num_of_rounds);
 
 		for (uint8_t i = 0; i < 16; ++i)
 		{
@@ -187,16 +198,17 @@ uint32_t XTEA2_Decrypt_PCBC(void *init_vector_128bit, void *data, const uint32_t
 	uint8_t vector_2[16];
 
 	uint32_t num_of_decrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 16)
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 16)
 	{
 		for (uint8_t i = 0; i < 16; ++i)
 		{
 			vector_2[i] = (((uint8_t*)data) + num_of_decrypted_bytes)[i];
 		}
 
-		_XTEA2_128bit_Block_Decrypt(data + num_of_decrypted_bytes, key_128bit, num_of_rounds);
+		_XTEA2_128bit_Block_Decrypt((uint8_t*)data + num_of_decrypted_bytes, key_128bit, num_of_rounds);
 
 		for (uint8_t i = 0; i < 16; ++i)
 		{
@@ -213,9 +225,10 @@ uint32_t XTEA2_Encrypt_CFB(void *init_vector_128bit, void *data, const uint32_t 
 	uint8_t *vector = (uint8_t*)init_vector_128bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 16)
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 16)
 	{
 		_XTEA2_128bit_Block_Encrypt(vector, key_128bit, num_of_rounds);
 
@@ -236,9 +249,10 @@ uint32_t XTEA2_Decrypt_CFB(void *init_vector_128bit, void *data, const uint32_t 
 	uint8_t vector_2[16];
 
 	uint32_t num_of_decrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 16)
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 16)
 	{
 		for (uint8_t i = 0; i < 16; ++i)
 		{
@@ -265,9 +279,10 @@ uint32_t XTEA2_Encrypt_OFB(void *init_vector_128bit, void *data, const uint32_t 
 	uint8_t *vector = (uint8_t*)init_vector_128bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
+	uint32_t full_blocks = data_size - (data_size % 16);
 	
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 16)
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 16)
 	{
 		_XTEA2_128bit_Block_Encrypt(vector, key_128bit, num_of_rounds);
 
@@ -291,36 +306,37 @@ uint32_t XTEA2_Decrypt_OFB(void *init_vector_128bit, void *data, const uint32_t 
 
 void *XTEA2_Encrypt_CTR(void *init_vector_128bit, void *_128bit_block, const void *key_128bit, uint8_t num_of_rounds)
 {
+	uint8_t counter[16];
+
+	for (uint8_t i = 0; i < 16; ++i)
+	{
+		counter[i] = ((uint8_t*)init_vector_128bit)[i];
+	}
+
+	_XTEA2_128bit_Block_Encrypt(counter, key_128bit, num_of_rounds);
+
+	for (uint8_t i = 0; i < 16; ++i)
+	{
+		((uint8_t*)_128bit_block)[i] ^= counter[i];
+	}
+
 	uint32_t *_32bit_vector_left2_path  = &(((uint32_t*)init_vector_128bit)[0]);
 	uint32_t *_32bit_vector_left1_path  = &(((uint32_t*)init_vector_128bit)[1]);
 	uint32_t *_32bit_vector_right2_path = &(((uint32_t*)init_vector_128bit)[2]);
 	uint32_t *_32bit_vector_right1_path = &(((uint32_t*)init_vector_128bit)[3]);
-	
-	
-	_XTEA2_128bit_Block_Encrypt(_128bit_block, key_128bit, num_of_rounds);
-	
-	
-	//
-	// В данной реализации счётчик на основе
-	// инициализирующего вектора инкрементируется полностью
-	//
-	// ===============================================================================
-	//
-	// In this implementation, the counter is fully
-	// incremented based on the initializing vector
-	//
+
 	++(*_32bit_vector_right1_path);
-	
+
 	if (*_32bit_vector_right1_path == 0)
 	{
 		++(*_32bit_vector_right2_path);
 	}
-	
+
 	if (*_32bit_vector_right2_path == 0)
 	{
 		++(*_32bit_vector_left1_path);
 	}
-	
+
 	if (*_32bit_vector_left1_path == 0)
 	{
 		++(*_32bit_vector_left2_path);
@@ -331,45 +347,8 @@ void *XTEA2_Encrypt_CTR(void *init_vector_128bit, void *_128bit_block, const voi
 
 void *XTEA2_Decrypt_CTR(void *init_vector_128bit, void *_128bit_block, const void *key_128bit, uint8_t num_of_rounds)
 {
-	uint32_t *_32bit_vector_left2_path  = &(((uint32_t*)init_vector_128bit)[0]);
-	uint32_t *_32bit_vector_left1_path  = &(((uint32_t*)init_vector_128bit)[1]);
-	uint32_t *_32bit_vector_right2_path = &(((uint32_t*)init_vector_128bit)[2]);
-	uint32_t *_32bit_vector_right1_path = &(((uint32_t*)init_vector_128bit)[3]);
-	
-	
-	_XTEA2_128bit_Block_Decrypt(_128bit_block, key_128bit, num_of_rounds);
-	
-	
-	//
-	// В данной реализации счётчик на основе
-	// инициализирующего вектора инкрементируется полностью
-	//
-	// ===============================================================================
-	//
-	// In this implementation, the counter is fully
-	// incremented based on the initializing vector
-	//
-	++(*_32bit_vector_right1_path);
-	
-	if (*_32bit_vector_right1_path == 0)
-	{
-		++(*_32bit_vector_right2_path);
-	}
-	
-	if (*_32bit_vector_right2_path == 0)
-	{
-		++(*_32bit_vector_left1_path);
-	}
-	
-	if (*_32bit_vector_left1_path == 0)
-	{
-		++(*_32bit_vector_left2_path);
-	}
-
-	return _128bit_block;
+	return XTEA2_Encrypt_CTR(init_vector_128bit, _128bit_block, key_128bit, num_of_rounds);
 }
-
-
 
 
 
