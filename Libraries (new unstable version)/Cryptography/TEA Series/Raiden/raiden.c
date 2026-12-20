@@ -65,6 +65,8 @@ static void _RAIDEN_64bit_Block_Decrypt(void *_64bit_block, const void *key_128b
 }
 
 
+// ===============================================================================
+
 
 uint32_t RAIDEN_Encrypt_ECB(void *data, const uint32_t data_size, const void *key_128bit)
 {
