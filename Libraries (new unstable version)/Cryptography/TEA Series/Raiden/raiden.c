@@ -64,14 +64,17 @@ static void _RAIDEN_64bit_Block_Decrypt(void *_64bit_block, const void *key_128b
 	((uint32_t*)_64bit_block)[1] = v1;
 }
 
+
+
 uint32_t RAIDEN_Encrypt_ECB(void *data, const uint32_t data_size, const void *key_128bit)
 {
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
-		_RAIDEN_64bit_Block_Encrypt(data + num_of_encrypted_bytes, key_128bit);
+		_RAIDEN_64bit_Block_Encrypt((uint8_t*)data + num_of_encrypted_bytes, key_128bit);
 	}
 
 	return num_of_encrypted_bytes;
@@ -80,11 +83,12 @@ uint32_t RAIDEN_Encrypt_ECB(void *data, const uint32_t data_size, const void *ke
 uint32_t RAIDEN_Decrypt_ECB(void *data, const uint32_t data_size, const void *key_128bit)
 {
 	uint32_t num_of_decrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 8)
+
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 8)
 	{
-		_RAIDEN_64bit_Block_Decrypt(data + num_of_decrypted_bytes, key_128bit);
+		_RAIDEN_64bit_Block_Decrypt((uint8_t*)data + num_of_decrypted_bytes, key_128bit);
 	}
 
 	return num_of_decrypted_bytes;
@@ -95,16 +99,17 @@ uint32_t RAIDEN_Encrypt_CBC(void *init_vector_64bit, void *data, const uint32_t 
 	uint8_t *vector = (uint8_t*)init_vector_64bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
 			(((uint8_t*)data) + num_of_encrypted_bytes)[i] ^= vector[i];
 		}
 
-		_RAIDEN_64bit_Block_Encrypt(data + num_of_encrypted_bytes, key_128bit);
+		_RAIDEN_64bit_Block_Encrypt((uint8_t*)data + num_of_encrypted_bytes, key_128bit);
 
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -118,20 +123,21 @@ uint32_t RAIDEN_Encrypt_CBC(void *init_vector_64bit, void *data, const uint32_t 
 uint32_t RAIDEN_Decrypt_CBC(void *init_vector_64bit, void *data, const uint32_t data_size, const void *key_128bit)
 {
 	uint8_t *vector_1 = (uint8_t*)init_vector_64bit;
-	
+
 	uint8_t vector_2[8];
 
 	uint32_t num_of_decrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 8)
+
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
 			vector_2[i] = (((uint8_t*)data) + num_of_decrypted_bytes)[i];
 		}
 
-		_RAIDEN_64bit_Block_Decrypt(data + num_of_decrypted_bytes, key_128bit);
+		_RAIDEN_64bit_Block_Decrypt((uint8_t*)data + num_of_decrypted_bytes, key_128bit);
 
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -149,13 +155,14 @@ uint32_t RAIDEN_Decrypt_CBC(void *init_vector_64bit, void *data, const uint32_t 
 uint32_t RAIDEN_Encrypt_PCBC(void *init_vector_64bit, void *data, const uint32_t data_size, const void *key_128bit)
 {
 	uint8_t *vector_1 = (uint8_t*)init_vector_64bit;
-	
+
 	uint8_t vector_2[8];
 
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -163,7 +170,7 @@ uint32_t RAIDEN_Encrypt_PCBC(void *init_vector_64bit, void *data, const uint32_t
 			(((uint8_t*)data) + num_of_encrypted_bytes)[i] ^= vector_1[i];
 		}
 
-		_RAIDEN_64bit_Block_Encrypt(data + num_of_encrypted_bytes, key_128bit);
+		_RAIDEN_64bit_Block_Encrypt((uint8_t*)data + num_of_encrypted_bytes, key_128bit);
 
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -177,20 +184,21 @@ uint32_t RAIDEN_Encrypt_PCBC(void *init_vector_64bit, void *data, const uint32_t
 uint32_t RAIDEN_Decrypt_PCBC(void *init_vector_64bit, void *data, const uint32_t data_size, const void *key_128bit)
 {
 	uint8_t *vector_1 = (uint8_t*)init_vector_64bit;
-	
+
 	uint8_t vector_2[8];
 
 	uint32_t num_of_decrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 8)
+
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
 			vector_2[i] = (((uint8_t*)data) + num_of_decrypted_bytes)[i];
 		}
 
-		_RAIDEN_64bit_Block_Decrypt(data + num_of_decrypted_bytes, key_128bit);
+		_RAIDEN_64bit_Block_Decrypt((uint8_t*)data + num_of_decrypted_bytes, key_128bit);
 
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -207,9 +215,10 @@ uint32_t RAIDEN_Encrypt_CFB(void *init_vector_64bit, void *data, const uint32_t 
 	uint8_t *vector = (uint8_t*)init_vector_64bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		_RAIDEN_64bit_Block_Encrypt(vector, key_128bit);
 
@@ -226,13 +235,14 @@ uint32_t RAIDEN_Encrypt_CFB(void *init_vector_64bit, void *data, const uint32_t 
 uint32_t RAIDEN_Decrypt_CFB(void *init_vector_64bit, void *data, const uint32_t data_size, const void *key_128bit)
 {
 	uint8_t *vector_1 = (uint8_t*)init_vector_64bit;
-	
+
 	uint8_t vector_2[8];
 
 	uint32_t num_of_decrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_decrypted_bytes < data_size; num_of_decrypted_bytes += 8)
+
+	for (; num_of_decrypted_bytes < full_blocks; num_of_decrypted_bytes += 8)
 	{
 		for (uint8_t i = 0; i < 8; ++i)
 		{
@@ -259,9 +269,10 @@ uint32_t RAIDEN_Encrypt_OFB(void *init_vector_64bit, void *data, const uint32_t 
 	uint8_t *vector = (uint8_t*)init_vector_64bit;
 
 	uint32_t num_of_encrypted_bytes = 0;
-	
+	uint32_t full_blocks = data_size - (data_size % 8);
 
-	for (; num_of_encrypted_bytes < data_size; num_of_encrypted_bytes += 8)
+
+	for (; num_of_encrypted_bytes < full_blocks; num_of_encrypted_bytes += 8)
 	{
 		_RAIDEN_64bit_Block_Encrypt(vector, key_128bit);
 
@@ -285,24 +296,27 @@ uint32_t RAIDEN_Decrypt_OFB(void *init_vector_64bit, void *data, const uint32_t 
 
 void *RAIDEN_Encrypt_CTR(void *init_vector_64bit, void *_64bit_block, const void *key_128bit)
 {
+	uint8_t counter[8];
+
+	for (uint8_t i = 0; i < 8; ++i)
+	{
+		counter[i] = ((uint8_t*)init_vector_64bit)[i];
+	}
+
+	_RAIDEN_64bit_Block_Encrypt(counter, key_128bit);
+
+	for (uint8_t i = 0; i < 8; ++i)
+	{
+		((uint8_t*)_64bit_block)[i] ^= counter[i];
+	}
+
 	uint32_t *_32bit_vector_left_path  = &(((uint32_t*)init_vector_64bit)[0]);
 	uint32_t *_32bit_vector_right_path = &(((uint32_t*)init_vector_64bit)[1]);
-	
-	
-	_RAIDEN_64bit_Block_Encrypt(_64bit_block, key_128bit);
-	
-	
-	//
-	// В данной реализации счётчик на основе
-	// инициализирующего вектора инкрементируется полностью
-	//
-	// ===============================================================================
-	//
-	// In this implementation, the counter is fully
-	// incremented based on the initializing vector
-	//
+
+
+
 	++(*_32bit_vector_right_path);
-	
+
 	if (*_32bit_vector_right_path == 0)
 	{
 		++(*_32bit_vector_left_path);
@@ -313,30 +327,7 @@ void *RAIDEN_Encrypt_CTR(void *init_vector_64bit, void *_64bit_block, const void
 
 void *RAIDEN_Decrypt_CTR(void *init_vector_64bit, void *_64bit_block, const void *key_128bit)
 {
-	uint32_t *_32bit_vector_left_path  = &(((uint32_t*)init_vector_64bit)[0]);
-	uint32_t *_32bit_vector_right_path = &(((uint32_t*)init_vector_64bit)[1]);
-	
-	
-	_RAIDEN_64bit_Block_Decrypt(_64bit_block, key_128bit);
-	
-	
-	//
-	// В данной реализации счётчик на основе
-	// инициализирующего вектора инкрементируется полностью
-	//
-	// ===============================================================================
-	//
-	// In this implementation, the counter is fully
-	// incremented based on the initializing vector
-	//
-	++(*_32bit_vector_right_path);
-	
-	if (*_32bit_vector_right_path == 0)
-	{
-		++(*_32bit_vector_left_path);
-	}
-
-	return _64bit_block;
+	return RAIDEN_Encrypt_CTR(init_vector_64bit, _64bit_block, key_128bit);
 }
 
 
