@@ -81,6 +81,10 @@ static void _XTEA3_128bit_Block_Decrypt(void* _128bit_block, const void* key_256
 	((uint32_t*)_128bit_block)[0] = v0 - ((uint32_t*)key_256bit)[0];
 }
 
+
+// ===============================================================================
+
+
 uint32_t XTEA3_Encrypt_ECB(void* data, const uint32_t data_size, const void* key_256bit, uint8_t num_of_rounds)
 {
 	uint32_t num_of_encrypted_bytes = 0;
