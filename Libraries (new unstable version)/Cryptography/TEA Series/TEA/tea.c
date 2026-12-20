@@ -1,7 +1,5 @@
 
 
-
-
 #include "tea.h"
 
 
@@ -52,6 +50,8 @@ static void _TEA_64bit_Block_Decrypt(void *_64bit_block, const void *key_128bit)
 	((uint32_t*)_64bit_block)[1] = v1;
 }
 
+
+// ===============================================================================
 
 
 uint32_t TEA_Encrypt_ECB(void *data, const uint32_t data_size, const void *key_128bit)
