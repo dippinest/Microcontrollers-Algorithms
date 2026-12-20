@@ -44,6 +44,7 @@ static void _XTEA_64bit_Block_Decrypt(void *_64bit_block, const void *key_128bit
 }
 
 
+// ===============================================================================
 
 
 uint32_t XTEA_Encrypt_ECB(void *data, const uint32_t data_size, const void *key_128bit, uint8_t num_of_rounds)
