@@ -36,6 +36,8 @@ static void _RTEA256BitKey_64bit_Block_Decrypt(void* _64bit_block, const void* k
 }
 
 
+// ===============================================================================
+
 
 uint32_t RTEA256BitKey_Encrypt_ECB(void* data, const uint32_t data_size, const void* key_256bit)
 {
