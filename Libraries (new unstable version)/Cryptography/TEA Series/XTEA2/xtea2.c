@@ -3,6 +3,7 @@
 #include "xtea2.h"
 
 
+
 static uint32_t _rol(uint32_t base, uint8_t shift)
 {
 	shift &= 0x1F;
@@ -75,6 +76,10 @@ static void _XTEA2_128bit_Block_Decrypt(void *_128bit_block, const void *key_128
 	((uint32_t*)_128bit_block)[2] = v2;
 	((uint32_t*)_128bit_block)[3] = v3 - ((uint32_t*)key_128bit)[1];
 }
+
+
+// ===============================================================================
+
 
 uint32_t XTEA2_Encrypt_ECB(void *data, const uint32_t data_size, const void *key_128bit, uint8_t num_of_rounds)
 {
