@@ -53,10 +53,6 @@ ___
 
 - Алгоритмы генераторов псевдослучайных чисел (ГПСЧ)
 
-   - [Функции для облегчения работы со стандартной функцией rand()](https://github.com/dippinest/MCU-Algorithms/tree/main/Libraries/PRNG%20Algorithms/random)
-
-   - [Лёгкий и быстрый алгоритм ГПСЧ](https://github.com/dippinest/MCU-Algorithms/tree/main/Libraries/PRNG%20Algorithms/fast%20random)
-
    - [Библиотека ГПСЧ из класса Xorshift генераторов с длиной регистра  16 бит](https://github.com/dippinest/Microcontrollers-Algorithms/tree/main/Libraries/PRNG%20Algorithms/XORShift16)
 
    - [Библиотека ГПСЧ из класса Xorshift генераторов с длиной регистра  32 бит](https://github.com/dippinest/Microcontrollers-Algorithms/tree/main/Libraries/PRNG%20Algorithms/XORShift32)
@@ -139,10 +135,6 @@ ___
 
 
 - Algorithms of pseudorandom number generators (RNG)
-
-   - [Functions to make it easier to work with the standard rand() function](https://github.com/dippinest/MCU-Algorithms/tree/main/Libraries/PRNG%20Algorithms/random )
-
-   - [Easy and fast RNG algorithm](https://github.com/dippinest/MCU-Algorithms/tree/main/Libraries/PRNG%20Algorithms/fast%20random)
 
    - [A library of RNGs from the Xorshift class of generators with a register size of  16 bits](https://github.com/dippinest/Microcontrollers-Algorithms/tree/main/Libraries/PRNG%20Algorithms/XORShift16)
 
