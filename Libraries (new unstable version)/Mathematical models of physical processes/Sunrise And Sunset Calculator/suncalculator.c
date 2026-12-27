@@ -19,10 +19,10 @@ static uint16_t _SunCalculator_Get_Day_Of_Year(const SunCalculator_Date_t *date)
 	uint16_t doy = days_before_month[date->month - 1] + date->day_of_month;
 
 
-	// если год високосный, корректируем число дней в году
+	// РµСЃР»Рё РіРѕРґ РІРёСЃРѕРєРѕСЃРЅС‹Р№, РєРѕСЂСЂРµРєС‚РёСЂСѓРµРј С‡РёСЃР»Рѕ РґРЅРµР№ РІ РіРѕРґСѓ
 	//
 	// -------------------------------------------------------------------------------
-	// if the year is a leap year, we adjust the number of days in the year
+	// if the year is a leap year, adjust the number of days in the year
 	//
 	if (date->month > 2)
 	{
@@ -38,18 +38,18 @@ static uint16_t _SunCalculator_Get_Day_Of_Year(const SunCalculator_Date_t *date)
 
 static void _SunCalculator_Convert_Minutes_To_SunCalc_Time(const int16_t minutes_utc, const int8_t utc_offset, SunCalculator_SunTime_t *out)
 {
-	// добавляем часовой пояс (в минутах)
+	// РґРѕР±Р°РІР»СЏРµРј С‡Р°СЃРѕРІРѕР№ РїРѕСЏСЃ (РІ РјРёРЅСѓС‚Р°С…)
 	//
 	// -------------------------------------------------------------------------------
-	// adding a time zone (in minutes)
+	// add a time zone (in minutes)
 	//
 	int32_t total = (int32_t)minutes_utc + (int32_t)utc_offset * 60L;
 
 
-	// ограничение диапазона минут в диапазоне [0; 1440] (0 - 24 часа)
+	// РѕРіСЂР°РЅРёС‡РµРЅРёРµ РґРёР°РїР°Р·РѕРЅР° РјРёРЅСѓС‚ РІ РґРёР°РїР°Р·РѕРЅРµ [0; 1440] (0 - 24 С‡Р°СЃР°)
 	//
 	// -------------------------------------------------------------------------------
-	// limiting the range of minutes within the range [0; 1440] (0–24 hours)
+	// limiting the range of minutes within the range [0; 1440] (0вЂ“24 hours)
 	//
 	while (total < 0)
 	{
@@ -104,7 +104,7 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	uint16_t doy = _SunCalculator_Get_Day_Of_Year(date);
 
 
-	// решение уравнения времени
+	// СЂРµС€РµРЅРёРµ СѓСЂР°РІРЅРµРЅРёСЏ РІСЂРµРјРµРЅРё
 	//
 	// -------------------------------------------------------------------------------
 	// solving the time equation
@@ -123,10 +123,10 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	- 0.040849f * sin_2g);
 
 
-	// ограничиваем диапазон минут в диапазоне [0; 1440] (0 - 24 часа)
+	// РѕРіСЂР°РЅРёС‡РёРІР°РµРј РґРёР°РїР°Р·РѕРЅ РјРёРЅСѓС‚ РІ РґРёР°РїР°Р·РѕРЅРµ [0; 1440] (0 - 24 С‡Р°СЃР°)
 	//
 	// -------------------------------------------------------------------------------
-	// limiting the range of minutes within the range [0; 1440] (0–24 hours)
+	// limiting the range of minutes within the range [0; 1440] (0вЂ“24 hours)
 	//
 	float sin_3g = sinf(3.0f * gamma);
 	float cos_3g = cosf(3.0f * gamma);
@@ -140,10 +140,10 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 
 
 
-	// вычисление часового угла (в радианах)
+	// РІС‹С‡РёСЃР»РµРЅРёРµ РєРѕСЃРёРЅСѓСЃР° С‡Р°СЃРѕРІРѕРіРѕ СѓРіР»Р°
 	//
 	// -------------------------------------------------------------------------------
-	// calculation of the hour angle (in radians)
+	// calculation of the cosine of the hour angle
 	//
 	float lat_rad = location->latitude * SUNCALC_DEG_TO_RAD;
 	float cos_lat = cosf(lat_rad);
@@ -157,7 +157,7 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	
 	
 
-	// проверка на полярный день и полярную ночь
+	// РїСЂРѕРІРµСЂРєР° РЅР° РїРѕР»СЏСЂРЅС‹Р№ РґРµРЅСЊ Рё РїРѕР»СЏСЂРЅСѓСЋ РЅРѕС‡СЊ
 	//
 	// -------------------------------------------------------------------------------
 	// check for the polar day and polar night
@@ -176,7 +176,7 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 
 
 
-	// вычисление времени восхода и захода (в минутах)
+	// РІС‹С‡РёСЃР»РµРЅРёРµ РІСЂРµРјРµРЅРё РІРѕСЃС…РѕРґР° Рё Р·Р°С…РѕРґР° (РІ РјРёРЅСѓС‚Р°С…)
 	//
 	// -------------------------------------------------------------------------------
 	// calculation of sunrise and sunset times (in minutes)
@@ -186,7 +186,7 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 
 
 
-	// округление до целых минут
+	// РѕРєСЂСѓРіР»РµРЅРёРµ РґРѕ С†РµР»С‹С… РјРёРЅСѓС‚
 	//
 	// -------------------------------------------------------------------------------
 	// rounding to whole minutes
@@ -197,7 +197,7 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 
 
 
-	// преобразование времени в SunCalc_Time_t с учётом часового пояса
+	// РїСЂРµРѕР±СЂР°Р·РѕРІР°РЅРёРµ РІСЂРµРјРµРЅРё РІ SunCalc_Time_t СЃ СѓС‡С‘С‚РѕРј С‡Р°СЃРѕРІРѕРіРѕ РїРѕСЏСЃР°
 	//
 	// -------------------------------------------------------------------------------
 	// converting time to SunCalc_Time_t, taking into account the time zone
