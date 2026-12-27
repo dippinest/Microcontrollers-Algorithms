@@ -599,6 +599,20 @@ DATA_SIZE_TYPE Array_Binary_Search_Element_Index(const DATA_TYPE* arr, const DAT
 }
 
 
+// заполнение массива константным значением
+//
+// -------------------------------------------------------------------------------
+// filling an array with a constant value
+//
+void Array_Fill_By_Element(DATA_TYPE* arr, const DATA_SIZE_TYPE arr_size, const DATA_TYPE element)
+{
+    for (DATA_SIZE_TYPE i = 0; i < arr_size; ++i)
+    {
+        arr[i] = element;
+    }
+}
+
+
 // Алгоритм получения очередной перестановки
 // 
 // Внимание! Для корректной работы данного алгоритма
@@ -646,7 +660,7 @@ bool Array_Generate_Next_Permutation(DATA_TYPE* arr, const DATA_SIZE_TYPE arr_si
     arr[j] = temp;
 
 
-    int8_t left_index  = i + 1;
+    int8_t left_index = i + 1;
     int8_t right_index = arr_size - 1;
 
     while (left_index < right_index)
@@ -840,6 +854,35 @@ int main()
 
 
 
+    printf("\n\n==================================================================\n\n");
+    
+    
+    // печать массива
+    //
+    // -------------------------------------------------------------------------------
+    // array printing
+    //
+    __Print_Array("Array", arr, arr_size);
+
+
+    
+    // заполненный константным значением массив
+    //
+    // -------------------------------------------------------------------------------
+    // an array filled with a constant value
+    //
+
+    const DATA_TYPE CONST_ELEM = 200;
+
+    Array_Fill_By_Element(arr, arr_size, CONST_ELEM);
+
+    __Print_Array("Filling array", arr, arr_size);
+
+
+
+
+
+
 
 
     printf("\n\n==================================================================\n\n");
@@ -888,6 +931,12 @@ int main()
 
     } while (Array_Generate_Next_Permutation((DATA_TYPE*)str, str_size));
 }
+
+
+
+
+
+
 
 
 
