@@ -98,6 +98,12 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	}
 
 
+	if (location->utc_offset < -12 || location->utc_offset > 14)
+	{
+		return SUNCALC_ERR_INVALID_INPUT_PARAMETERS;
+	}
+
+
 
 	uint16_t doy = _SunCalculator_Get_Day_Of_Year(date);
 
