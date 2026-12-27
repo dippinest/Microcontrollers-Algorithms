@@ -51,13 +51,11 @@ static void _SunCalculator_Convert_Minutes_To_SunCalc_Time(const int16_t minutes
 	// -------------------------------------------------------------------------------
 	// limiting the range of minutes within the range [0; 1440] (0–24 hours)
 	//
-	while (total < 0)
+	total %= 1440;
+	
+	if (total < 0)
 	{
 		total += 1440;
-	}
-	while (total >= 1440)
-	{
-		total -= 1440;
 	}
 	
 
