@@ -115,15 +115,15 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	// -------------------------------------------------------------------------------
 	// solving the time equation
 	//
-	float gamma = 2.0f * (float)SUNCALC_M_PI / 365.0f * ((float)doy - 1.0f);
+	const float gamma = 2.0f * (float)SUNCALC_M_PI / 365.0f * ((float)doy - 1.0f);
 
-	float sin_g = sinf(gamma);
-	float cos_g = cosf(gamma);
+	const float sin_g = sinf(gamma);
+	const float cos_g = cosf(gamma);
 	
-	float sin_2g = 2.0 * sin_g * cos_g;
-	float cos_2g = (cos_g * cos_g) - (sin_g * sin_g);
+	const float sin_2g = 2.0 * sin_g * cos_g;
+	const float cos_2g = (cos_g * cos_g) - (sin_g * sin_g);
 
-	float eqtime = 229.18f * (0.000075f
+	const float eqtime = 229.18f * (0.000075f
 	+ 0.001868f * cos_g
 	- 0.032077f * sin_g
 	- 0.014615f * cos_2g
@@ -135,10 +135,10 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	// -------------------------------------------------------------------------------
 	// limiting the range of minutes within the range [0; 1440] (0–24 hours)
 	//
-	float sin_3g = (3.0 * sin_g) - (4.0 * sin_g * sin_g * sin_g);
-	float cos_3g = (4.0 * cos_g * cos_g * cos_g) - (3.0 * cos_g);
+	const float sin_3g = (sin_2g * cos_g) + (cos_2g * sin_g);
+	const float cos_3g = (cos_2g * cos_g) - (sin_2g * sin_g);
 
-	float decl = 0.006918f - 0.399912f * cos_g
+	const float decl = 0.006918f - 0.399912f * cos_g
 	+ 0.070257f * sin_g
 	- 0.006758f * cos_2g
 	+ 0.000907f * sin_2g
@@ -152,20 +152,20 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	// -------------------------------------------------------------------------------
 	// calculation of the cosine of the hour angle
 	//
-	float lat_rad = location->latitude * SUNCALC_DEG_TO_RAD;
-	float cos_lat = cosf(lat_rad);
-	float tan_lat = tanf(lat_rad);
-	float cos_decl = cosf(decl);
-	float tan_decl = tanf(decl);
+	const float lat_rad = location->latitude * SUNCALC_DEG_TO_RAD;
+	const float cos_lat = cosf(lat_rad);
+	const float tan_lat = tanf(lat_rad);
+	const float cos_decl = cosf(decl);
+	const float tan_decl = tanf(decl);
 
-	float cos_zenith = cosf(SUNCALC_ZENITH_DEG * SUNCALC_DEG_TO_RAD);
+	const float cos_zenith = cosf(SUNCALC_ZENITH_DEG * SUNCALC_DEG_TO_RAD);
 	
 	if (fabsf(cos_lat) < 1E-6f)
 	{
 		return SUNCALC_ERR_POLAR_NIGHT;
 	}
 	
-	float cos_ha = (cos_zenith / (cos_lat * cos_decl)) - (tan_lat * tan_decl);
+	const float cos_ha = (cos_zenith / (cos_lat * cos_decl)) - (tan_lat * tan_decl);
 	
 	
 
@@ -183,8 +183,8 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 		return SUNCALC_ERR_POLAR_DAY;
 	}
 
-	float ha_rad = acosf(cos_ha);
-	float ha_deg = ha_rad * SUNCALC_RAD_TO_DEG;
+	const float ha_rad = acosf(cos_ha);
+	const float ha_deg = ha_rad * SUNCALC_RAD_TO_DEG;
 
 
 
@@ -193,8 +193,8 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	// -------------------------------------------------------------------------------
 	// calculation of sunrise and sunset times (in minutes)
 	//
-	float sunrise_min_f = 720.0f - 4.0f * (location->longitude + ha_deg) - eqtime;
-	float sunset_min_f = 720.0f - 4.0f * (location->longitude - ha_deg) - eqtime;
+	const float sunrise_min_f = 720.0f - 4.0f * (location->longitude + ha_deg) - eqtime;
+	const float sunset_min_f = 720.0f - 4.0f * (location->longitude - ha_deg) - eqtime;
 
 
 
@@ -203,8 +203,8 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	// -------------------------------------------------------------------------------
 	// rounding to whole minutes
 	//
-	int16_t sunrise_min = (int16_t)(sunrise_min_f + 0.5f);
-	int16_t sunset_min = (int16_t)(sunset_min_f + 0.5f);
+	const int16_t sunrise_min = (int16_t)(sunrise_min_f + 0.5f);
+	const int16_t sunset_min = (int16_t)(sunset_min_f + 0.5f);
 
 
 
