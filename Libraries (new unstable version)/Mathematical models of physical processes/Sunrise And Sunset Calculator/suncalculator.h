@@ -81,6 +81,14 @@
 #define SUNCALC_ZENITH_DEG  (90.833f)
 
 
+// cos(90.833°) - константа для стандартного зенита
+//
+// -------------------------------------------------------------------------------
+// cos(90.833°) — a constant for the standard zenith
+//
+#define SUNCALC_COS_ZENITH  (-0.0145388f)
+
+
 // ===============================================================================
 
 
@@ -135,11 +143,11 @@ typedef enum
 
 SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 (
-	const SunCalculator_Date_t     *date,
-	const SunCalculator_Location_t *location,
+const SunCalculator_Date_t     *date,
+const SunCalculator_Location_t *location,
 
-	SunCalculator_SunTime_t *sunrise,
-	SunCalculator_SunTime_t *sunset
+SunCalculator_SunTime_t *sunrise,
+SunCalculator_SunTime_t *sunset
 );
 
 // ===============================================================================
@@ -148,7 +156,6 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 
 
 #endif
-
 
 
 
