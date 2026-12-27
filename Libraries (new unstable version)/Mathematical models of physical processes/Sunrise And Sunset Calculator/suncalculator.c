@@ -117,8 +117,9 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 
 	float sin_g = sinf(gamma);
 	float cos_g = cosf(gamma);
-	float sin_2g = sinf(2.0f * gamma);
-	float cos_2g = cosf(2.0f * gamma);
+	
+	float sin_2g = 2.0 * sin_g * cos_g;
+	float cos_2g = (cos_g * cos_g) - (sin_g * sin_g);
 
 	float eqtime = 229.18f * (0.000075f
 	+ 0.001868f * cos_g
@@ -132,8 +133,8 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	// -------------------------------------------------------------------------------
 	// limiting the range of minutes within the range [0; 1440] (0–24 hours)
 	//
-	float sin_3g = sinf(3.0f * gamma);
-	float cos_3g = cosf(3.0f * gamma);
+	float sin_3g = (3.0 * sin_g) - (4.0 * sin_g * sin_g * sin_g);
+	float cos_3g = (4.0 * cos_g * cos_g * cos_g) - (3.0 * cos_g);
 
 	float decl = 0.006918f - 0.399912f * cos_g
 	+ 0.070257f * sin_g
@@ -156,6 +157,11 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	float tan_decl = tanf(decl);
 
 	float cos_zenith = cosf(SUNCALC_ZENITH_DEG * SUNCALC_DEG_TO_RAD);
+	
+	if (fabsf(cos_lat) < 1E-6f)
+	{
+		return SUNCALC_ERR_POLAR_NIGHT;
+	}
 	
 	float cos_ha = (cos_zenith / (cos_lat * cos_decl)) - (tan_lat * tan_decl);
 	
