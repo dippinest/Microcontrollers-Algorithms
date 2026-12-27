@@ -51,7 +51,7 @@ int main(void)
 
 	// инициализация объекта локации.
 	// 
-	// в качестве примера расчёта используется моя локация (Россия, Тамбов):
+	// в качестве примера для расчёта используется моя локация (Россия, Тамбов):
 	// 
 	// 52°43' северной широты   (52.7213 в десятичном виде)
 	// 41°26' восточной долготы (41.4528 в десятичном виде)
@@ -60,7 +60,7 @@ int main(void)
 	// -------------------------------------------------------------------------------
 	// initialization of the location object
 	//
-	// as an example calculation, my location (Russia, Tambov) is used:
+	// as an example for calculation, my location (Russia, Tambov) is used:
 	//
 	// 52°43' N latitude (52.7213 in decimal)
 	// 41°26' E longitude (41.4528 in decimal)
