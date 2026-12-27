@@ -55,7 +55,7 @@ static void _SunCalculator_Convert_Minutes_To_SunCalc_Time(const int16_t minutes
 	{
 		total += 1440;
 	}
-	if (total > 1440)
+	if (total >= 1440)
 	{
 		total %= 1440;
 	}
