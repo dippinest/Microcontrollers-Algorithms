@@ -15,7 +15,11 @@
 //
 // Данный калькулятор удобно использовать в автоматизированных системах управления
 // (например, для управления освещеним, когда нет возможности
-// использовать внешние датчики освещения)
+// использовать внешние датчики освещения).
+//
+// ВНИМАНИЕ! Данная библиотека использует операции с плавающей точкой
+// и тригонометрические функции для вычислений!
+// Используйте данную библиотеку с осторожностью на слабых системах!
 //
 // -------------------------------------------------------------------------------
 //
@@ -32,7 +36,11 @@
 //
 // This calculator is convenient to use in automated control systems
 // (for example, for lighting control when it is not possible
-// to use external light sensors)
+// to use external light sensors).
+//
+// ATTENTION! This library uses floating‑point operations
+// and trigonometric functions for calculations!
+// Use this library with caution on low‑performance systems!
 //
 // ===============================================================================
 
