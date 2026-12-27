@@ -77,11 +77,11 @@ static void _SunCalculator_Convert_Minutes_To_SunCalc_Time(const int16_t minutes
 
 SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 (
-	const SunCalculator_Date_t     *date,
-	const SunCalculator_Location_t *location,
+const SunCalculator_Date_t     *date,
+const SunCalculator_Location_t *location,
 
-	SunCalculator_SunTime_t *sunrise,
-	SunCalculator_SunTime_t *sunset
+SunCalculator_SunTime_t *sunrise,
+SunCalculator_SunTime_t *sunset
 )
 {
 	if ((date->day_of_month < 1) || (date->day_of_month > 31) || (date->month < 1) || (date->month > 12))
@@ -91,10 +91,10 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	
 	if
 	(
-		(location->latitude < -90.0f)   ||
-		(location->latitude > 90.0f)    ||
-		(location->longitude < -180.0f) ||
-		(location->longitude > 180.0f)
+	(location->latitude < -90.0f)   ||
+	(location->latitude > 90.0f)    ||
+	(location->longitude < -180.0f) ||
+	(location->longitude > 180.0f)
 	)
 	{
 		return SUNCALC_ERR_INVALID_INPUT_PARAMETERS;
@@ -159,14 +159,13 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 	const float cos_decl = cosf(decl);
 	const float tan_decl = tanf(decl);
 
-	const float cos_zenith = cosf(SUNCALC_ZENITH_DEG * SUNCALC_DEG_TO_RAD);
 	
 	if (fabsf(cos_lat) < 1E-6f)
 	{
 		return SUNCALC_ERR_POLAR_NIGHT;
 	}
 	
-	const float cos_ha = (cos_zenith / (cos_lat * cos_decl)) - (tan_lat * tan_decl);
+	const float cos_ha = (SUNCALC_COS_ZENITH / (cos_lat * cos_decl)) - (tan_lat * tan_decl);
 	
 	
 
@@ -223,7 +222,6 @@ SunCalculator_Result SUN_Calculate_Sunrise_Sunset
 
 	return SUNCALC_OK;
 }
-
 
 
 
