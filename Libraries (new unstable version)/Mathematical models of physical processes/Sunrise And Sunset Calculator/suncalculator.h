@@ -17,6 +17,9 @@
 // (например, для управления освещеним, когда нет возможности
 // использовать внешние датчики освещения).
 //
+// Используемые формулы и коэффициенты реализуют упрощённую модель
+// NOAA Solar Calculator (https://gml.noaa.gov/grad/solcalc/).
+//
 // ВНИМАНИЕ! Данная библиотека использует операции с плавающей точкой
 // и тригонометрические функции для вычислений!
 // Используйте данную библиотеку с осторожностью на слабых системах!
@@ -37,6 +40,9 @@
 // This calculator is convenient to use in automated control systems
 // (for example, for lighting control when it is not possible
 // to use external light sensors).
+//
+// The formulas and coefficients used implement a simplified model
+// of the NOAA Solar Calculator (https://gml.noaa.gov/grad/solcalc/).
 //
 // ATTENTION! This library uses floating‑point operations
 // and trigonometric functions for calculations!
