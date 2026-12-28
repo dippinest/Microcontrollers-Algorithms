@@ -125,7 +125,7 @@ ___
 
    - [Mathematical number conversion functions (extending the standard math.h library)](https://github.com/dippinest/MCU-Algorithms/tree/main/Libraries/Data%20Conversion/mathx )
 
-   - [Functions for working with C strings (extending the standard string.h library)](https://github.com/dippinest/Microcontrollers-Algorithms/tree/main/Libraries/Data%20Conversion/strx )
+   - [Functions for working with C strings (extending the standard string.h library)](https://github.com/dippinest/Microcontrollers-Algorithms/tree/main/Libraries/Data%20Conversion/stringx )
 
    - [Various physical conversion functions](https://github.com/dippinest/MCU-Algorithms/tree/main/Libraries/Data%20Conversion/valconvert)
 
